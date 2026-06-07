@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rutin">
+<title>Rutin Takip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0e0f;
+  --surface: #1a1a1c;
+  --surface2: #242426;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0ede8;
+  --text2: #8a8782;
+  --text3: #4a4845;
+  --teal: #2dd4a0;
+  --teal-dim: rgba(45,212,160,0.12);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.12);
+  --coral: #ff6b4a;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  min-height: 100vh;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(var(--safe-bottom) + 80px);
+  overscroll-behavior: none;
+}
+
+.header {
+  padding: 20px 20px 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.header-left h1 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+.header-left p {
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 2px;
+  font-family: 'DM Mono', monospace;
+}
+
+.hafta-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.nav-btn:active { transform: scale(0.92); background: var(--surface2); }
+.nav-btn:disabled { opacity: 0.25; }
+
+.streak-row {
+  display: flex;
+  gap: 8px;
+  padding: 0 20px 16px;
+}
+
+.streak-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+}
+
+.streak-pill span {
+  color: var(--teal);
+  font-weight: 500;
+}
+
+.kolon-baslik {
+  display: grid;
+  grid-template-columns: 1fr 44px 44px 44px;
+  gap: 4px;
+  padding: 0 20px 8px;
+}
+
+.kolon-etiket {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.5px;
+}
+
+.gun-list {
+  padding: 0 12px;
+}
+
+.gun-satir {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 10px 10px 14px;
+  margin-bottom: 6px;
+  display: grid;
+  grid-template-columns: 1fr 44px 44px 44px;
+  gap: 4px;
+  align-items: center;
+  transition: border-color 0.2s;
+}
+
+.gun-satir.bugun {
+  border-color: var(--border2);
+}
+
+.gun-info { display: flex; flex-direction: column; gap: 2px; }
+
+.gun-adi {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.gun-adi.bugun-label { color: var(--teal); }
+
+.gun-not {
+  font-size: 11px;
+  color: var(--text3);
+  background: none;
+  border: none;
+  outline: none;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text2);
+  width: 100%;
+  padding: 0;
+}
+
+.gun-not::placeholder { color: var(--text3); }
+
+.kutu {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  justify-self: center;
+}
+
+.kutu:active { transform: scale(0.88); }
+
+.kutu.aktif-0 {
+  background: var(--teal-dim);
+  border-color: var(--teal);
+}
+
+.kutu.aktif-1 {
+  background: rgba(138,100,255,0.12);
+  border-color: #8a64ff;
+}
+
+.kutu.aktif-2 {
+  background: var(--amber-dim);
+  border-color: var(--amber);
+}
+
+.kutu svg { display: none; }
+.kutu.aktif-0 svg, .kutu.aktif-1 svg, .kutu.aktif-2 svg { display: block; }
+
+.kutu-icon { font-size: 14px; color: var(--text3); }
+.kutu.aktif-0 .kutu-icon { display: none; }
+.kutu.aktif-1 .kutu-icon { display: none; }
+.kutu.aktif-2 .kutu-icon { display: none; }
+
+.ozet-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 16px 12px 0;
+}
+
+.ozet-kart {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.ozet-sayi {
+  font-size: 28px;
+  font-weight: 300;
+  font-family: 'DM Mono', monospace;
+  color: var(--text);
+  line-height: 1;
+}
+
+.ozet-sayi.c0 { color: var(--teal); }
+.ozet-sayi.c1 { color: #8a64ff; }
+.ozet-sayi.c2 { color: var(--amber); }
+
+.ozet-etiket {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 4px;
+  letter-spacing: 0.3px;
+}
+
+.hafta-notu-section {
+  padding: 16px 12px 0;
+}
+
+.hafta-notu-label {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  padding: 0 2px;
+}
+
+.hafta-notu {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  resize: none;
+  outline: none;
+  line-height: 1.6;
+  min-height: 72px;
+  transition: border-color 0.2s;
+}
+
+.hafta-notu:focus { border-color: var(--border2); }
+.hafta-notu::placeholder { color: var(--text3); }
+
+.kayit-bar {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text3);
+  padding: 10px;
+  font-family: 'DM Mono', monospace;
+  min-height: 30px;
+  transition: opacity 0.3s;
+}
+
+.pwa-hint {
+  margin: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.7;
+  display: none;
+}
+
+.pwa-hint strong { color: var(--text); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Rutin takip</h1>
+    <p id="hafta-label">—</p>
+  </div>
+  <div class="hafta-nav">
+    <button class="nav-btn" id="prev-btn">‹</button>
+    <button class="nav-btn" id="next-btn" disabled>›</button>
+  </div>
+</div>
+
+<div class="streak-row">
+  <div class="streak-pill">Koşu serisi <span id="seri">0</span> gün</div>
+  <div class="streak-pill">Toplam <span id="toplam">0</span> koşu</div>
+</div>
+
+<div class="kolon-baslik">
+  <div></div>
+  <div class="kolon-etiket">KOŞU</div>
+  <div class="kolon-etiket">KİTAP</div>
+  <div class="kolon-etiket">GECE</div>
+</div>
+
+<div class="gun-list" id="gun-list"></div>
+
+<div class="ozet-row">
+  <div class="ozet-kart">
+    <div class="ozet-sayi c0" id="oz0">0</div>
+    <div class="ozet-etiket">koşu</div>
+  </div>
+  <div class="ozet-kart">
+    <div class="ozet-sayi c1" id="oz1">0</div>
+    <div class="ozet-etiket">okuma</div>
+  </div>
+  <div class="ozet-kart">
+    <div class="ozet-sayi c2" id="oz2">0</div>
+    <div class="ozet-etiket">gece rutini</div>
+  </div>
+</div>
+
+<div class="hafta-notu-section">
+  <div class="hafta-notu-label">HAFTA NOTU</div>
+  <textarea class="hafta-notu" id="hafta-notu" placeholder="Bu hafta nasıl geçti?"></textarea>
+</div>
+
+<div class="kayit-bar" id="kayit-bar"></div>
+
+<div class="pwa-hint" id="pwa-hint">
+  <strong>Ana ekrana ekle:</strong> Safari'de alt menüdeki paylaş butonuna bas → "Ana Ekrana Ekle" seç. Uygulama gibi açılır, veriler saklanır.
+</div>
+
+<script>
+const GUNLER = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+const RENKLER = ['aktif-0','aktif-1','aktif-2'];
+const IKONLAR = ['🏃','📖','🌙'];
+
+let hafta = 0;
+let veri = null;
+let anahtar = '';
+let kayitTimer = null;
+
+function haftaBaslangic(offset) {
+  const bugun = new Date();
+  const gun = bugun.getDay();
+  const fark = (gun === 0 ? -6 : 1 - gun);
+  const pzt = new Date(bugun);
+  pzt.setDate(pzt.getDate() + fark + offset * 7);
+  pzt.setHours(0,0,0,0);
+  return pzt;
+}
+
+function haftaAnahtar(offset) {
+  const d = haftaBaslangic(offset);
+  return 'r:' + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function haftaEtiketi(offset) {
+  const pzt = haftaBaslangic(offset);
+  const paz = new Date(pzt); paz.setDate(paz.getDate()+6);
+  const f = d => d.getDate() + '.' + (d.getMonth()+1);
+  if (offset === 0) return 'bu hafta · ' + f(pzt) + ' – ' + f(paz);
+  if (offset === -1) return 'geçen hafta · ' + f(pzt) + ' – ' + f(paz);
+  return f(pzt) + ' – ' + f(paz);
+}
+
+function bugunGunIndex(offset) {
+  if (offset !== 0) return -1;
+  const g = new Date().getDay();
+  return g === 0 ? 6 : g - 1;
+}
+
+function bosVeri() {
+  return { k: GUNLER.map(() => [0,0,0]), n: GUNLER.map(() => ''), hn: '' };
+}
+
+function yukle(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : bosVeri();
+  } catch(e) { return bosVeri(); }
+}
+
+function kaydet(key, d) {
+  try { localStorage.setItem(key, JSON.stringify(d)); durum('kaydedildi'); } catch(e) {}
+}
+
+function zamanliKaydet() {
+  clearTimeout(kayitTimer);
+  kayitTimer = setTimeout(() => kaydet(anahtar, veri), 600);
+}
+
+function durum(msg) {
+  const el = document.getElementById('kayit-bar');
+  el.textContent = msg;
+  el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0'; }, 1500);
+}
+
+function istatistik() {
+  let toplam = 0, seri = 0;
+  const keys = Object.keys(localStorage).filter(k => k.startsWith('r:'));
+  keys.forEach(k => {
+    try {
+      const d = JSON.parse(localStorage.getItem(k));
+      toplam += d.k.filter(g => g[0]).length;
+    } catch(e) {}
+  });
+  const buHafta = yukle(haftaAnahtar(0));
+  const bugunIdx = bugunGunIndex(0);
+  for (let i = bugunIdx; i >= 0; i--) {
+    if (buHafta.k[i][0]) seri++;
+    else break;
+  }
+  if (seri === bugunIdx + 1 && bugunIdx >= 0) {
+    for (let w = -1; w >= -52; w--) {
+      const d = yukle(haftaAnahtar(w));
+      let haftaSeri = true;
+      for (let i = 6; i >= 0; i--) {
+        if (d.k[i][0]) seri++;
+        else { haftaSeri = false; break; }
+      }
+      if (!haftaSeri) break;
+    }
+  }
+  document.getElementById('toplam').textContent = toplam;
+  document.getElementById('seri').textContent = seri;
+}
+
+function render() {
+  anahtar = haftaAnahtar(hafta);
+  veri = yukle(anahtar);
+  document.getElementById('hafta-label').textContent = haftaEtiketi(hafta);
+  document.getElementById('next-btn').disabled = hafta >= 0;
+
+  const bugunIdx = bugunGunIndex(hafta);
+  const container = document.getElementById('gun-list');
+  container.innerHTML = '';
+
+  GUNLER.forEach((gun, gi) => {
+    const satir = document.createElement('div');
+    satir.className = 'gun-satir' + (gi === bugunIdx ? ' bugun' : '');
+
+    const info = document.createElement('div');
+    info.className = 'gun-info';
+
+    const adi = document.createElement('div');
+    adi.className = 'gun-adi' + (gi === bugunIdx ? ' bugun-label' : '');
+    adi.textContent = gi === bugunIdx ? gun + ' — bugün' : gun;
+    info.appendChild(adi);
+
+    const not = document.createElement('input');
+    not.type = 'text';
+    not.className = 'gun-not';
+    not.placeholder = 'not ekle...';
+    not.value = veri.n[gi] || '';
+    not.addEventListener('input', e => { veri.n[gi] = e.target.value; zamanliKaydet(); });
+    info.appendChild(not);
+    satir.appendChild(info);
+
+    [0,1,2].forEach(ki => {
+      const kutu = document.createElement('div');
+      kutu.className = 'kutu' + (veri.k[gi][ki] ? ' ' + RENKLER[ki] : '');
+
+      const ikon = document.createElement('span');
+      ikon.className = 'kutu-icon';
+      ikon.textContent = IKONLAR[ki];
+      kutu.appendChild(ikon);
+
+      const check = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      check.setAttribute('width','16'); check.setAttribute('height','16');
+      check.setAttribute('viewBox','0 0 16 16'); check.setAttribute('fill','none');
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      const colors = [getComputedStyle(document.documentElement).getPropertyValue('--teal').trim(), '#8a64ff', getComputedStyle(document.documentElement).getPropertyValue('--amber').trim()];
+      path.setAttribute('d','M3 8l3.5 3.5L13 5');
+      path.setAttribute('stroke', '#fff');
+      path.setAttribute('stroke-width','2');
+      path.setAttribute('stroke-linecap','round');
+      path.setAttribute('stroke-linejoin','round');
+      check.appendChild(path);
+      kutu.appendChild(check);
+
+      kutu.addEventListener('click', () => {
+        veri.k[gi][ki] = veri.k[gi][ki] ? 0 : 1;
+        kutu.className = 'kutu' + (veri.k[gi][ki] ? ' ' + RENKLER[ki] : '');
+        ozet();
+        kaydet(anahtar, veri);
+        istatistik();
+      });
+      satir.appendChild(kutu);
+    });
+
+    container.appendChild(satir);
+  });
+
+  document.getElementById('hafta-notu').value = veri.hn || '';
+  ozet();
+  istatistik();
+}
+
+function ozet() {
+  [0,1,2].forEach(ki => {
+    document.getElementById('oz' + ki).textContent = veri.k.filter(g => g[ki]).length;
+  });
+}
+
+document.getElementById('prev-btn').addEventListener('click', () => { hafta--; render(); });
+document.getElementById('next-btn').addEventListener('click', () => { if (hafta < 0) { hafta++; render(); } });
+document.getElementById('hafta-notu').addEventListener('input', e => {
+  veri.hn = e.target.value;
+  zamanliKaydet();
+});
+
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.navigator.standalone;
+if (isIOS && !isStandalone) {
+  document.getElementById('pwa-hint').style.display = 'block';
+}
+
+render();
+</script>
+</body>
+</html>
